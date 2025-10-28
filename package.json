@@ -1,0 +1,19 @@
+{
+  "name": "contador-fechamento-caixa-api",
+  "version": "1.0.0",
+  "description": "API REST para conferência e controle de caixa de bomboniere.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "keywords": ["express", "api", "caixa", "controle", "swagger", "jwt"],
+  "author": "GeissyHanie",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.2",
+    "bcrypt": "^5.1.0",
+    "swagger-ui-express": "^4.6.3",
+    "uuid": "^9.0.1"
+  }
+}

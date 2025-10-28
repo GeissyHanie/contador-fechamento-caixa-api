@@ -1,0 +1,373 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "API Controle de Caixa Bomboniere",
+    "version": "1.0.0",
+    "description": "API REST para conferência e controle de caixa, incluindo autenticação JWT, contagem, sangria e fechamento."
+  },
+  "tags": [
+    { "name": "Usuários", "description": "Cadastro e login de usuários" },
+    { "name": "Contagem", "description": "Operações de contagem de caixa" },
+    { "name": "Sangria", "description": "Operações de sangria (retirada)" },
+    { "name": "Fechamento", "description": "Fechamento do caixa" }
+  ],
+  "paths": {
+    "/api/users/register": {
+      "post": {
+        "tags": ["Usuários"],
+        "summary": "Cadastro de novo usuário",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "login": { "type": "string" },
+                  "password": { "type": "string" }
+                },
+                "required": ["login", "password"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Usuário criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string" },
+                    "login": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Erro de validação ou usuário já existe" }
+        }
+      }
+    },
+    "/api/users/login": {
+      "post": {
+        "tags": ["Usuários"],
+        "summary": "Login de usuário",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "login": { "type": "string" },
+                  "password": { "type": "string" }
+                },
+                "required": ["login", "password"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login bem-sucedido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": { "type": "string" },
+                    "userId": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Credenciais inválidas" }
+        }
+      }
+    },
+    "/api/caixa/iniciar": {
+      "post": {
+        "tags": ["Contagem"],
+        "summary": "Iniciar contagem de caixa",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "201": {
+            "description": "Contagem iniciada",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Contagem" }
+              }
+            }
+          },
+          "401": { "description": "Token não fornecido ou inválido" }
+        }
+      }
+    },
+    "/api/caixa/{id}/denominacoes": {
+      "put": {
+        "tags": ["Contagem"],
+        "summary": "Atualizar denominações da contagem",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "denominacoes": {
+                    "type": "array",
+                    "items": { "$ref": "#/components/schemas/Denominacao" }
+                  }
+                },
+                "required": ["denominacoes"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Contagem atualizada" },
+          "404": { "description": "Contagem não encontrada" },
+          "401": { "description": "Token não fornecido ou inválido" }
+        }
+      }
+    },
+    "/api/caixa/{id}/finalizar": {
+      "post": {
+        "tags": ["Contagem"],
+        "summary": "Finalizar contagem",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "Contagem finalizada" },
+          "404": { "description": "Contagem não encontrada" },
+          "401": { "description": "Token não fornecido ou inválido" }
+        }
+      }
+    },
+    "/api/caixa/{id}/revisar": {
+      "get": {
+        "tags": ["Contagem"],
+        "summary": "Revisar contagem",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "Dados da contagem" },
+          "404": { "description": "Contagem não encontrada" },
+          "401": { "description": "Token não fornecido ou inválido" }
+        }
+      }
+    },
+    "/api/caixa/{id}/total": {
+      "get": {
+        "tags": ["Contagem"],
+        "summary": "Calcular total da contagem",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": {
+            "description": "Total calculado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": { "type": "number" }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "description": "Contagem não encontrada" },
+          "401": { "description": "Token não fornecido ou inválido" }
+        }
+      }
+    },
+    "/api/sangria/iniciar": {
+      "post": {
+        "tags": ["Sangria"],
+        "summary": "Iniciar sangria",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "201": { "description": "Sangria iniciada" },
+          "401": { "description": "Token não fornecido ou inválido" }
+        }
+      }
+    },
+    "/api/sangria/{id}/denominacoes": {
+      "put": {
+        "tags": ["Sangria"],
+        "summary": "Atualizar denominações da sangria",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "denominacoes": {
+                    "type": "array",
+                    "items": { "$ref": "#/components/schemas/Denominacao" }
+                  }
+                },
+                "required": ["denominacoes"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Sangria atualizada" },
+          "404": { "description": "Sangria não encontrada" },
+          "401": { "description": "Token não fornecido ou inválido" }
+        }
+      }
+    },
+    "/api/sangria/{id}/finalizar": {
+      "post": {
+        "tags": ["Sangria"],
+        "summary": "Finalizar sangria",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "Sangria finalizada" },
+          "404": { "description": "Sangria não encontrada" },
+          "401": { "description": "Token não fornecido ou inválido" }
+        }
+      }
+    },
+    "/api/sangria/{id}/revisar": {
+      "get": {
+        "tags": ["Sangria"],
+        "summary": "Revisar sangria",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "Dados da sangria" },
+          "404": { "description": "Sangria não encontrada" },
+          "401": { "description": "Token não fornecido ou inválido" }
+        }
+      }
+    },
+    "/api/sangria/{id}/total": {
+      "get": {
+        "tags": ["Sangria"],
+        "summary": "Calcular total da sangria",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": {
+            "description": "Total calculado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": { "type": "number" }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "description": "Sangria não encontrada" },
+          "401": { "description": "Token não fornecido ou inválido" }
+        }
+      }
+    },
+    "/api/fechamento/finalizar": {
+      "post": {
+        "tags": ["Fechamento"],
+        "summary": "Finalizar fechamento do caixa",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "201": {
+            "description": "Fechamento realizado",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Fechamento" }
+              }
+            }
+          },
+          "400": { "description": "Nenhuma contagem finalizada" },
+          "401": { "description": "Token não fornecido ou inválido" }
+        }
+      }
+    },
+    "/api/fechamento/resultado": {
+      "get": {
+        "tags": ["Fechamento"],
+        "summary": "Obter resultado final do fechamento",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Resultado final do fechamento",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Fechamento" }
+              }
+            }
+          },
+          "404": { "description": "Nenhum fechamento encontrado" },
+          "401": { "description": "Token não fornecido ou inválido" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Denominacao": {
+        "type": "object",
+        "properties": {
+          "valor": { "type": "number" },
+          "quantidade": { "type": "integer" }
+        }
+      },
+      "Contagem": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "userId": { "type": "string" },
+          "denominacoes": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Denominacao" }
+          },
+          "finalizada": { "type": "boolean" }
+        }
+      },
+      "Sangria": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "userId": { "type": "string" },
+          "denominacoes": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Denominacao" }
+          },
+          "finalizada": { "type": "boolean" }
+        }
+      },
+      "Fechamento": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "userId": { "type": "string" },
+          "saldoAntes": { "type": "number" },
+          "valorSangria": { "type": "number" },
+          "saldoFinal": { "type": "number" }
+        }
+      }
+    }
+  }
+}
